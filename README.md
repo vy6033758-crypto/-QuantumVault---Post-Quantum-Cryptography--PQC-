@@ -81,3 +81,14 @@ def get_summary(self):
     dsfheg8gfghvnks,gny
     fsguufukdfvbdsshf
     hgfd
+# QuantumVault System Architecture
+
+QuantumVault separates userspace filesystem interception from post-quantum cryptographic operations so standard Linux applications can read and write protected files transparently.
+
+## Data Flow
+
+1. **Application Syscall:** A user process calls `open`, `read`, or `write` on the mounted vault directory.
+2. **FUSE Layer:** The FUSE handler intercepts the buffer in userspace before any data reaches physical disk.
+3. **Key Encapsulation (ML-KEM / Kyber):** A per-file symmetric Data Encryption Key (DEK) is encapsulated against the vault's post-quantum public key.
+4. **Authenticated Encryption (AES-256-GCM):** File payloads are encrypted with a fresh 96-bit nonce and authenticated tag.
+5. **Post-Quantum Signature (ML-DSA / Dilithium):** The header and ciphertext digest are signed to guarantee tamper-evident integrity on read.
