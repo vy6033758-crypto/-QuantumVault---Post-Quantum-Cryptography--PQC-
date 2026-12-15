@@ -102,6 +102,21 @@ QuantumVault separates userspace filesystem interception from post-quantum crypt
 - **Swap & Cold-Boot RAM Extraction:** Residual symmetric keys or plaintext blocks written to Linux swap partitions during memory pressure.
 
 ## Mitigations
+# Threat Model & Security Assumptions
+
+## Primary Adversary Scenarios
+
+- **Harvest Now, Decrypt Later (HNDL):** An attacker exfiltrates encrypted disk images today and stores them until cryptographically relevant quantum computers can break RSA/ECDH key exchange via Shor's algorithm.
+- **Offline Storage Theft:** Physical theft of a laptop or external drive where ciphertext at rest must remain confidential without the master passphrase.
+- **Ciphertext & Metadata Tampering:** Unauthorized bit-flipping or file replacement inside the backing encrypted directory while the vault is unmounted.
+- **Swap & Cold-Boot RAM Extraction:** Residual symmetric keys or plaintext blocks written to Linux swap partitions during memory pressure.
+
+## Mitigations
+
+- Quantum-resistant key encapsulation (ML-KEM-768) replaces classical RSA/ECDH.
+- ML-DSA signatures reject modified files before plaintext is returned to user processes.
+- `mlock` and `explicit_bzero` restrict unencrypted key material to non-swappable RAM and zeroize buffers immediately after use.
+
 
 - Quantum-resistant key encapsulation (ML-KEM-768) replaces classical RSA/ECDH.
 - ML-DSA signatures reject modified files before plaintext is returned to user processes.
