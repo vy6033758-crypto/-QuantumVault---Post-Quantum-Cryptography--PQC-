@@ -116,6 +116,22 @@ QuantumVault separates userspace filesystem interception from post-quantum crypt
 - Quantum-resistant key encapsulation (ML-KEM-768) replaces classical RSA/ECDH.
 - ML-DSA signatures reject modified files before plaintext is returned to user processes.
 - `mlock` and `explicit_bzero` restrict unencrypted key material to non-swappable RAM and zeroize buffers immediately after use.
+- # Cryptographic Specification
+
+## Primitives
+
+| Component | Algorithm | Security Level | Purpose |
+| :--- | :--- | :--- | :--- |
+| Key Encapsulation | ML-KEM-768 (CRYSTALS-Kyber) | NIST Level 3 | Protects per-file 256-bit DEKs against quantum attacks |
+| Symmetric Cipher | AES-256-GCM | 256-bit | High-throughput authenticated file payload encryption |
+| Digital Signature | ML-DSA-65 (CRYSTALS-Dilithium) | NIST Level 3 | Ensures file authenticity and tamper detection |
+| Key Derivation | Argon2id | Memory-hard | Derives master wrapping key from user passphrase |
+
+## Encrypted Container Layout
+
+```text
+[ MAGIC (8B) | VERSION (1B) | KEM_CIPHERTEXT (1088B) | NONCE (12B) | GCM_TAG (16B) | CIPHERTEXT (N B) | PQC_SIG (3309B) ]
+
 
 
 - Quantum-resistant key encapsulation (ML-KEM-768) replaces classical RSA/ECDH.
