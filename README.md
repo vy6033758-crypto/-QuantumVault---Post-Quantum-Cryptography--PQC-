@@ -132,6 +132,37 @@ QuantumVault separates userspace filesystem interception from post-quantum crypt
 ```text
 [ MAGIC (8B) | VERSION (1B) | KEM_CIPHERTEXT (1088B) | NONCE (12B) | GCM_TAG (16B) | CIPHERTEXT (N B) | PQC_SIG (3309B) ]
 
+#### Day 10 (Dec 15) — `scripts/check_env.py`
+```python
+#!/usr/bin/env python3
+"""Verify Linux environment prerequisites for mounting QuantumVault."""
+
+import os
+import shutil
+import sys
+
+
+def check_environment() -> int:
+    checks = {
+        "/dev/fuse exists": os.path.exists("/dev/fuse"),
+        "fusermount available": shutil.which("fusermount") is not None or shutil.which("fusermount3") is not None,
+        "Python >= 3.10": sys.version_info >= (3, 10),
+    }
+
+    all_ok = True
+    for label, passed in checks.items():
+        status = "PASS" if passed else "FAIL"
+        print(f"[{status}] {label}")
+        if not passed:
+            all_ok = False
+
+    return 0 if all_ok else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(check_environment())
+
+
 
 
 - Quantum-resistant key encapsulation (ML-KEM-768) replaces classical RSA/ECDH.
