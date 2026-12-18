@@ -161,6 +161,49 @@ def check_environment() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(check_environment())
+"""Unit tests for QuantumVault binary container header packing and validation."""
+
+import struct
+import unittest
+
+MAGIC = b"QVAULT01"
+VERSION = 1
+HEADER_FMT = ">8sB12s16s"
+
+
+def pack_header(nonce: bytes, tag: bytes) -> bytes:
+    if len(nonce) != 12 or len(tag) != 16:
+        raise ValueError("Invalid nonce or authentication tag length")
+    return struct.pack(HEADER_FMT, MAGIC, VERSION, nonce, tag)
+
+
+def unpack_header(raw: bytes) -> tuple[bytes, int, bytes, bytes]:
+    magic, ver, nonce, tag = struct.unpack(HEADER_FMT, raw[:37])
+    if magic != MAGIC or ver != VERSION:
+        raise ValueError("Corrupted or unsupported QuantumVault header")
+    return magic, ver, nonce, tag
+
+
+class TestHeaderFormat(unittest.TestCase):
+    def test_roundtrip_header(self) -> None:
+        nonce = b"\x01" * 12
+        tag = b"\x02" * 16
+        packed = pack_header(nonce, tag)
+        self.assertEqual(len(packed), 37)
+        _, ver, out_nonce, out_tag = unpack_header(packed)
+        self.assertEqual(ver, VERSION)
+        self.assertEqual(out_nonce, nonce)
+        self.assertEqual(out_tag, tag)
+
+    def test_invalid_magic_rejected(self) -> None:
+        bad = b"INVALID!" + b"\x00" * 29
+        with self.assertRaises(ValueError):
+            unpack_header(bad)
+
+
+if __name__ == "__main__":
+    unittest.main()
+
 
 
 
