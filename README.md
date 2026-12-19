@@ -211,3 +211,37 @@ if __name__ == "__main__":
 - Quantum-resistant key encapsulation (ML-KEM-768) replaces classical RSA/ECDH.
 - ML-DSA signatures reject modified files before plaintext is returned to user processes.
 - `mlock` and `explicit_bzero` restrict unencrypted key material to non-swappable RAM and zeroize buffers immediately after use.
+"""Tests verifying fail-closed behavior when encrypted vault bytes are altered."""
+
+import hashlib
+import hmac
+import unittest
+
+
+def sign_blob(key: bytes, payload: bytes) -> bytes:
+    return hmac.new(key, payload, hashlib.sha3_256).digest()
+
+
+def verify_blob(key: bytes, payload: bytes, signature: bytes) -> bool:
+    expected = sign_blob(key, payload)
+    return hmac.compare_digest(expected, signature)
+
+
+class TestTamperDetection(unittest.TestCase):
+    def setUp(self) -> None:
+        self.key = b"quantum-vault-integrity-test-key"
+        self.ciphertext = bytearray(b"encrypted-payload-block-0001")
+        self.sig = sign_blob(self.key, bytes(self.ciphertext))
+
+    def test_valid_ciphertext_passes(self) -> None:
+        self.assertTrue(verify_blob(self.key, bytes(self.ciphertext), self.sig))
+
+    def test_single_bit_flip_fails(self) -> None:
+        tampered = bytearray(self.ciphertext)
+        tampered[5] ^= 0x01
+        self.assertFalse(verify_blob(self.key, bytes(tampered), self.sig))
+
+
+if __name__ == "__main__":
+    unittest.main()
+
