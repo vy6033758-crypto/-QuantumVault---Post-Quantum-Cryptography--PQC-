@@ -244,4 +244,16 @@ class TestTamperDetection(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+    # Security Policy
+
+## Cryptographic & Memory Hygiene Standards
+
+- **No Hardcoded Secrets:** Master passwords, private keys, and raw DEKs must never be committed to version control or written to plaintext log files.
+- **Zeroization on Teardown:** All transient key buffers and decrypted plaintext pages must be scrubbed on file close and FUSE unmount.
+- **Fail-Closed Verification:** Any signature verification failure or AES-GCM authentication tag mismatch must immediately abort the `read` call and return an I/O permission error (`EACCES` / `EIO`).
+
+## Reporting a Vulnerability
+
+If you discover a cryptographic flaw, FUSE permission bypass, or memory leak in QuantumVault, please open a private security advisory or contact the maintainer directly before public disclosure.
+
 
