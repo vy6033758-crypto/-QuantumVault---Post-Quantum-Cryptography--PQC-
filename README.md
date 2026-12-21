@@ -255,5 +255,13 @@ if __name__ == "__main__":
 ## Reporting a Vulnerability
 
 If you discover a cryptographic flaw, FUSE permission bypass, or memory leak in QuantumVault, please open a private security advisory or contact the maintainer directly before public disclosure.
+# QuantumVault CLI Reference
+
+## Commands
+
+### `init`
+Initializes a new encrypted backing store and generates post-quantum keypairs.
+```bash
+quantumvault init --vault-dir ~/.quantumvault_store
 
 
