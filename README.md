@@ -265,3 +265,35 @@ Initializes a new encrypted backing store and generates post-quantum keypairs.
 quantumvault init --vault-dir ~/.quantumvault_store
 
 
+#### Day 10 (Dec 15) — `scripts/check_env.py`
+```python
+#!/usr/bin/env python3
+"""Verify Linux environment prerequisites for mounting QuantumVault."""
+
+import os
+import shutil
+import sys
+
+
+def check_environment() -> int:
+    checks = {
+        "/dev/fuse exists": os.path.exists("/dev/fuse"),
+        "fusermount available": shutil.which("fusermount") is not None or shutil.which("fusermount3") is not None,
+        "Python >= 3.10": sys.version_info >= (3, 10),
+    }
+
+    all_ok = True
+    for label, passed in checks.items():
+        status = "PASS" if passed else "FAIL"
+        print(f"[{status}] {label}")
+        if not passed:
+            all_ok = False
+
+    return 0 if all_ok else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(check_environment())
+
+
+
