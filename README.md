@@ -294,6 +294,28 @@ def check_environment() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(check_environment())
+"""Verify CSPRNG nonce generation produces unique 96-bit nonces across writes."""
+
+import os
+import unittest
+
+
+def generate_nonce() -> bytes:
+    return os.urandom(12)
+
+
+class TestNonceUniqueness(unittest.TestCase):
+    def test_ten_thousand_nonces_are_unique(self) -> None:
+        samples = {generate_nonce() for _ in range(10_000)}
+        self.assertEqual(len(samples), 10_000)
+
+    def test_nonce_length_is_96_bits(self) -> None:
+        nonce = generate_nonce()
+        self.assertEqual(len(nonce), 12)
+
+
+if __name__ == "__main__":
+    unittest.main()
 
 
 
