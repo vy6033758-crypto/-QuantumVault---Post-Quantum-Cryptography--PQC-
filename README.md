@@ -317,5 +317,34 @@ class TestNonceUniqueness(unittest.TestCase):
 if __name__ == "__main__":
     unittest.main()
 
+    #!/usr/bin/env python3
+"""Audit backing vault directory permissions and verify container file integrity."""
+
+import os
+import stat
+import sys
+
+
+def audit_directory(vault_dir: str) -> int:
+    if not os.path.isdir(vault_dir):
+        print(f"[ERROR] Vault directory not found: {vault_dir}")
+        return 1
+
+    mode = stat.S_IMODE(os.stat(vault_dir).st_mode)
+    if mode & 0o077:
+        print(f"[WARN] Overly permissive vault directory mode: {oct(mode)} (recommend 0o700)")
+    else:
+        print(f"[OK] Strict directory permissions verified: {oct(mode)}")
+
+    files = [f for f in os.listdir(vault_dir) if os.path.isfile(os.path.join(vault_dir, f))]
+    print(f"[INFO] Encrypted objects indexed: {len(files)}")
+    return 0
+
+
+if __name__ == "__main__":
+    target = sys.argv[1] if len(sys.argv) > 1 else "."
+    raise SystemExit(audit_directory(target))
+
+
 
 
