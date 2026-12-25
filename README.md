@@ -344,6 +344,42 @@ def audit_directory(vault_dir: str) -> int:
 if __name__ == "__main__":
     target = sys.argv[1] if len(sys.argv) > 1 else "."
     raise SystemExit(audit_directory(target))
+    #!/usr/bin/env python3
+"""Measure sequential read/write throughput inside a mounted QuantumVault directory."""
+
+import os
+import tempfile
+import time
+
+
+def run_benchmark(target_dir: str, size_mb: int = 8) -> None:
+    payload = os.urandom(size_mb * 1024 * 1024)
+    fd, path = tempfile.mkstemp(prefix="qv_bench_", dir=target_dir)
+    os.close(fd)
+
+    try:
+        t0 = time.perf_counter()
+        with open(path, "wb") as f:
+            f.write(payload)
+            f.flush()
+            os.fsync(f.fileno())
+        write_s = time.perf_counter() - t0
+
+        t1 = time.perf_counter()
+        with open(path, "rb") as f:
+            data = f.read()
+        read_s = time.perf_counter() - t1
+
+        assert len(data) == len(payload)
+        print(f"Payload: {size_mb} MB | Write: {size_mb / write_s:.2f} MB/s | Read: {size_mb / read_s:.2f} MB/s")
+    finally:
+        if os.path.exists(path):
+            os.remove(path)
+
+
+if __name__ == "__main__":
+    run_benchmark(tempfile.gettempdir(), size_mb=4)
+
 
 
 
